@@ -48,7 +48,7 @@ jobs:
           owner: ${{ github.repository_owner }}
           repositories: |
             Wildcat
-            wildcat-dashboard-ui
+            wildcat-dashboard-flutter
           permission-actions: read
           permission-contents: read
           permission-metadata: read
@@ -60,7 +60,7 @@ jobs:
           client-id: ${{ vars.AUTOMATION_APP_CLIENT_ID }}
           private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: wildcat-dashboard-ui
+          repositories: wildcat-dashboard-flutter
           permission-metadata: read
           permission-issues: ${{ env.DRY_RUN == 'true' && 'read' || 'write' }}
       - name: Compare exact source snapshots
