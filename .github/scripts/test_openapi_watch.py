@@ -127,7 +127,7 @@ class Fixture:
             key = "source_ref" if producer else "consumer_ref"
             heads = self.source_heads if producer else self.consumer_heads
             sha = heads.pop(0) if len(heads) > 1 else heads[0]
-            data = {"ref": "refs/heads/master" if producer else "refs/heads/dev",
+            data = {"ref": "refs/heads/master" if producer else f"refs/heads/{watch.CONSUMER_BRANCH}",
                     "object": {"type": "commit", "sha": sha}}
         elif route.endswith("/actions/workflows/openapi.yml"):
             key, data = "workflow", {"id": 10, "state": "active", "path": watch.WORKFLOW_PATH}
@@ -218,7 +218,7 @@ class OpenAPIWatchTests(unittest.TestCase):
         self.assertEqual((result["write_attempts"], result["verified_writes"]), (1, 1))
         self.assertEqual(len(fixture.writes()), 1)
         first_write = next(index for index, call in enumerate(fixture.calls) if call[0] != "GET")
-        self.assertEqual(sum(call[1].startswith("repos/ExampleOrg/wildcat-dashboard-ui/issues?") for call in fixture.calls[:first_write]), 2)
+        self.assertEqual(sum(call[1].startswith("repos/ExampleOrg/wildcat-dashboard-flutter/issues?") for call in fixture.calls[:first_write]), 2)
         self.assertEqual(fixture.calls[-1][0], "GET")
 
     def test_triage_label_is_applied_on_creation_only(self):
@@ -470,13 +470,13 @@ class OpenAPIWatchTests(unittest.TestCase):
             watch.api("repos/ExampleOrg/Wildcat")
             self.assertEqual(command.call_args.kwargs["env"]["GH_TOKEN"], ENV["READ_TOKEN"])
             self.assertNotIn("WRITE_TOKEN", command.call_args.kwargs["env"])
-            watch.api("repos/ExampleOrg/wildcat-dashboard-ui/issues", "POST", {"title": "test"})
+            watch.api("repos/ExampleOrg/wildcat-dashboard-flutter/issues", "POST", {"title": "test"})
             self.assertEqual(command.call_args.kwargs["env"]["GH_TOKEN"], ENV["WRITE_TOKEN"])
             self.assertNotIn("READ_TOKEN", command.call_args.kwargs["env"])
             self.assertNotIn(ENV["WRITE_TOKEN"], str(command.call_args.args))
         with patch.object(subprocess, "run") as command, patch.object(watch, "DRY_RUN", True):
             with self.assertRaises(watch.EvidenceError):
-                watch.api("repos/ExampleOrg/wildcat-dashboard-ui/issues", "POST", {})
+                watch.api("repos/ExampleOrg/wildcat-dashboard-flutter/issues", "POST", {})
             command.assert_not_called()
         with self.assertRaises(watch.EvidenceError):
             watch.api("repos/ExampleOrg/Wildcat/issues", "POST", {})
@@ -526,11 +526,11 @@ class OpenAPIWatchTests(unittest.TestCase):
                          "&& 'false' || 'true' }}")
         steps = {step.get("id"): step for step in job["steps"]}
         read, write = steps["read"]["with"], steps["write"]["with"]
-        self.assertEqual(set(read["repositories"].split()), {"Wildcat", "wildcat-dashboard-ui"})
+        self.assertEqual(set(read["repositories"].split()), {"Wildcat", "wildcat-dashboard-flutter"})
         self.assertEqual({key: value for key, value in read.items() if key.startswith("permission-")},
                          {"permission-actions": "read", "permission-contents": "read",
                           "permission-metadata": "read", "permission-issues": "read"})
-        self.assertEqual(write["repositories"], "wildcat-dashboard-ui")
+        self.assertEqual(write["repositories"], "wildcat-dashboard-flutter")
         self.assertEqual(set(key for key in write if key.startswith("permission-")),
                          {"permission-metadata", "permission-issues"})
         self.assertIn("env.DRY_RUN == 'true'", write["permission-issues"])

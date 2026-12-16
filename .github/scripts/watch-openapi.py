@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare exact Wildcat/master and dashboard/dev OpenAPI snapshots."""
+"""Compare exact Wildcat/master and dashboard/main OpenAPI snapshots."""
 import base64
 from datetime import datetime, timezone
 import hashlib
@@ -17,11 +17,12 @@ ORG = os.environ.get("ORG", "BitcreditProtocol")
 WATCHER_BOT = os.environ.get("WATCHER_BOT", "bitcredit-automation[bot]")
 DRY_RUN = os.environ.get("DRY_RUN", "true") != "false"
 PRODUCER = "Wildcat"
-CONSUMER = "wildcat-dashboard-ui"
-SPEC_PATH = "opt/wildcat/openapi.json"
+CONSUMER = "wildcat-dashboard-flutter"
+CONSUMER_BRANCH = "main"
+SPEC_PATH = "api/openapi.json"
 WORKFLOW_PATH = ".github/workflows/openapi.yml"
 ARTIFACT_NAME = "openapi"
-MARKER = "<!-- bitcredit-openapi-watch:Wildcat/master:wildcat-dashboard-ui/dev -->"
+MARKER = "<!-- bitcredit-openapi-watch:Wildcat/master:wildcat-dashboard-flutter/main -->"
 # Applied when the issue is created. Never part of the payload: the API returns labels
 # as objects, so comparing them against this list would fail every verification, and a
 # label on an update would replace whatever a human had added.
@@ -244,7 +245,7 @@ def source_digest(source):
 
 def consumer_snapshot():
     repository(CONSUMER)
-    sha = branch(CONSUMER, "dev")
+    sha = branch(CONSUMER, CONSUMER_BRANCH)
     data = api(f"repos/{ORG}/{CONSUMER}/contents/{SPEC_PATH}?ref={sha}")
     require(isinstance(data, dict) and data.get("type") == "file" and data.get("path") == SPEC_PATH
             and data.get("encoding") == "base64" and isinstance(data.get("content"), str)
@@ -257,7 +258,7 @@ def consumer_snapshot():
         raise EvidenceError("dashboard OpenAPI content is not valid base64") from None
     blob = hashlib.sha1(b"blob " + str(len(content)).encode() + b"\0" + content, usedforsecurity=False).hexdigest()
     require(len(content) == data["size"] and blob == data["sha"], "dashboard OpenAPI blob identity mismatch")
-    return dict(repository=CONSUMER, ref="dev", sha=sha, path=SPEC_PATH,
+    return dict(repository=CONSUMER, ref=CONSUMER_BRANCH, sha=sha, path=SPEC_PATH,
                 blob_sha=data["sha"], canonical_sha256=canonical_digest(content))
 
 
@@ -319,17 +320,17 @@ def read_issues():
 def issue_payload(source, consumer, *, resolved=False):
     state = {"target_digest": source["canonical_sha256"], "resolved": resolved}
     body = MARKER + f"\n<!-- {STATE} {json.dumps(state, sort_keys=True)} -->\n\n"
-    body += ("The dashboard dev specification matches the current Wildcat master specification.\n\n"
-             if resolved else "The dashboard dev specification differs from the current Wildcat master specification. "
+    body += ("The dashboard main specification matches the current Wildcat master specification.\n\n"
+             if resolved else "The dashboard main specification differs from the current Wildcat master specification. "
              "Review the specification and update the snapshot/client deliberately; this is not a compatibility gate.\n\n")
-    for label, snapshot in (("Wildcat master", source), ("Dashboard dev", consumer)):
+    for label, snapshot in (("Wildcat master", source), ("Dashboard main", consumer)):
         body += (f"- {label}: [{snapshot['sha']}](https://github.com/{ORG}/{snapshot['repository']}/commit/{snapshot['sha']}); "
                  f"canonical SHA-256 {snapshot['canonical_sha256']}.\n")
     body += (f"- Source [run {source['run_id']}](https://github.com/{ORG}/{PRODUCER}/actions/runs/{source['run_id']}), "
              f"artifact {source['artifact_id']} (openapi.json).\n\n"
              "Closing this issue without synchronization dismisses this source digest only. "
              "A different source digest may notify again. Missing or unreadable evidence never proves synchronization.\n")
-    return {"title": "Wildcat OpenAPI: update dashboard dev snapshot", "body": body}
+    return {"title": "Wildcat OpenAPI: update dashboard main snapshot", "body": body}
 
 
 def plan_action(source, consumer, issues):
@@ -417,7 +418,7 @@ def run():
     require(fresh_source == {key: value for key, value in source.items() if key != "canonical_sha256"},
             "source snapshot changed during the read")
     repository(CONSUMER)
-    require(branch(CONSUMER, "dev") == consumer["sha"], "dashboard dev changed during the read")
+    require(branch(CONSUMER, CONSUMER_BRANCH) == consumer["sha"], "dashboard main changed during the read")
     report = dict(status=status, dry_run=DRY_RUN, source=source, consumer=consumer,
                   proposed_actions=[] if action is None else [{"kind": action["kind"], "number": action["number"]}],
                   verified_writes=0, gaps=[])

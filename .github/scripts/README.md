@@ -8,7 +8,7 @@ Scheduled workflows maintain organisation settings and watch cross-repository de
 
 | Workflow | Script | Writes | Reports |
 | --- | --- | --- | --- |
-| `watch-openapi.yml` | `watch-openapi.py` | one open dashboard issue | exact Wildcat/master artifact compared with dashboard/dev |
+| `watch-openapi.yml` | `watch-openapi.py` | one open dashboard issue | exact Wildcat/master artifact compared with dashboard/main |
 | `propose-wallet-minimum.yml` | `propose-wallet-minimum.py` | a proposal branch and PR in static-assets | explicit wallet minimum and release provenance |
 | `watch-dependency-graph.yml` | `watch-dependency-graph.py` | dependency issues, after explicit activation | exact pins, ranges, revisions, overrides and incomplete reads |
 | `watch-scheduled-runs.yml` | `watch-scheduled-runs.py` | one issue per workflow whose newest scheduled run failed, assigned to the team; closed after a later pass; after explicit activation (`SCHEDULED_RUN_WATCH_ENABLED`) | failed scheduled runs in every active repository. The watcher only lists a workflow in `OWN_TICKETS`, because a ticket workflow reports its failures |
@@ -171,8 +171,8 @@ The App token requests only Contents/Metadata read and Issues read for a dry run
 `watch-openapi.yml` polls at 06:17 UTC, Monday through Friday. This schedule is
 not a delivery deadline. It reads the current Wildcat `master` SHA, selects a
 successful `openapi.yml` run for that exact commit, and compares its unexpired
-`openapi.json` artifact with `opt/wildcat/openapi.json` at the captured dashboard
-`dev` SHA. Canonical JSON ignores key order and formatting.
+`openapi.json` artifact with `api/openapi.json` at the captured
+`wildcat-dashboard-flutter` `main` SHA. Canonical JSON ignores key order and formatting.
 
 Only the automation App's marked issue is managed. Identical hashes do not
 refresh it. A manual closure dismisses that source hash; a later hash can notify
