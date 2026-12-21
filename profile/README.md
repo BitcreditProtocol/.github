@@ -8,6 +8,8 @@ The Bitcoin Credit Money Layer for the Real Economy.
 
 Find installers and installation instructions in the [eBills downloads repository](https://github.com/BitcreditProtocol/ebills-releases).
 
+On Android, you can also install eBills from [Zapstore](https://zapstore.dev/apps/org.bitcr.ebills).
+
 On macOS, you can also install eBills with Homebrew. [Homebrew tap](https://github.com/BitcreditProtocol/homebrew-tap)
 
 ## eCash releases
