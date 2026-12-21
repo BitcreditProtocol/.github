@@ -10,6 +10,10 @@ Get the latest version for Android, macOS, Windows, or Linux. [Download eBills](
 
 On macOS, you can also install eBills with Homebrew. [Homebrew tap](https://github.com/BitcreditProtocol/homebrew-tap)
 
+## eCash releases
+
+[View eCash releases](https://github.com/BitcreditProtocol/ecash-releases/releases)
+
 ## Where to start
 
 | If you want to | Go to |
