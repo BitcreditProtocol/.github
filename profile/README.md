@@ -4,6 +4,12 @@ The Bitcoin Credit Money Layer for the Real Economy.
 
 **[bitcr.org](https://www.bitcr.org)** · **[bit.cr](https://www.bit.cr)** · **[Documentation](https://docs.bitcr.org/)** · **[Specifications](https://github.com/BitcreditProtocol/cats)**
 
+## Install eBills
+
+Get the latest version for Android, macOS, Windows, or Linux. [Download eBills](https://github.com/BitcreditProtocol/ebills-releases/releases/latest)
+
+On macOS, you can also install eBills with Homebrew. [Homebrew tap](https://github.com/BitcreditProtocol/homebrew-tap)
+
 ## Where to start
 
 | If you want to | Go to |
@@ -30,7 +36,6 @@ The Bitcoin Credit Money Layer for the Real Economy.
 
 - [`Wildcat`](https://github.com/BitcreditProtocol/Wildcat) — credit mint service
 - [`Wildcat-Auxiliary`](https://github.com/BitcreditProtocol/Wildcat-Auxiliary) — auxiliary services
-- [`wildcat-dashboard-ui`](https://github.com/BitcreditProtocol/wildcat-dashboard-ui) — admin dashboard
 
 **Transport and infrastructure**
 
