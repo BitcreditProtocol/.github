@@ -2,12 +2,14 @@ name: Free up disk space
 description: >
   Reclaim runner disk space before a build that would otherwise run out.
   Prints df -h either side so a failure that is really a full disk is obvious
-  in the log rather than a mystery.
+  in the log rather than a mystery. Runs only on GitHub-hosted Linux runners;
+  on any other runner, self-hosted ones included, the cleanup is skipped.
 
 runs:
   using: composite
   steps:
     - name: Free up disk space
+      if: runner.environment == 'github-hosted' && runner.os == 'Linux'
       shell: bash
       run: |
         echo "Before cleanup:"
