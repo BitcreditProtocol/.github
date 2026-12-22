@@ -66,3 +66,8 @@ line rather than remove one, while adding a version to keep in step.
 `free-disk-space` takes no inputs. Every one of the 13 copies it replaces was
 byte-identical, so there is nothing to parameterise until something actually
 differs.
+
+`free-disk-space` does nothing outside GitHub-hosted Linux runners. Its step is
+guarded by `runner.environment == 'github-hosted' && runner.os == 'Linux'`, so on
+a self-hosted runner it is skipped rather than deleting the Android SDK and every
+Docker image that later jobs on the same long-lived machine still need.
