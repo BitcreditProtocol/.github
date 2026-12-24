@@ -27,13 +27,16 @@ assignees:
   bit.cr: JulianVIE
   bitcr-chat-widget: cleot
   bitcr.org: JulianVIE
+  bitcredit-knowledge: cleot
   bitcredit-lab: tobomobo
   bitcredit-tools: cleot
   Bitcredit-Core: zupzup
   Clowder: stefanbitcr
   docker-external: cleot
   docs-bitcr: cleot
+  docs-bitcr-internal: cleot
   E-Bill-frontend: JulianVIE
+  eBill: cleot
   helm-charts: cleot
   infrastructure: cleot
   nostr-postgres-db: cleot
@@ -48,7 +51,6 @@ assignees:
   Wildcat: codingpeanut157
   Wildcat-Auxiliary: codingpeanut157
   wildcat-dashboard-flutter: JulianVIE
-  wildcat-dashboard-ui: JulianVIE
   Wildcat-deployment: cleot
 
 # Repositories whose .github/dependabot.yml belongs to an upstream project we
